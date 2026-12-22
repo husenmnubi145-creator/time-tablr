@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f6f9">
+  <title>ClassTime — My class reminders</title>
+  <meta property="og:title" content="ClassTime — My class reminders">
+  <meta name="description" content="A personal class schedule with timetable import and reminders.">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<main class="container">
+  <h1>ClassTime</h1>
+  <p class="subtitle">Your personal class schedule and reminders</p>
+
+  <section class="next-card" aria-live="polite">
+    <div>
+      <p class="next-label" id="next-label">UP NEXT</p>
+      <h2 id="next-class">No classes scheduled</h2>
+      <p id="next-detail">Add a class to see when it’s time to go.</p>
+    </div>
+    <div class="countdown" id="countdown"><strong>--</strong><span>until class</span></div>
+  </section>
+
+  <div class="reminder-row">
+    <p id="reminder-help">Turn on notifications to get a reminder when class starts. Keep this page open.</p>
+    <button type="button" id="reminder-toggle" class="reminder-toggle" aria-pressed="false">Turn on reminders</button>
+  </div>
+
+  <section class="card sms-card" aria-labelledby="sms-title">
+    <h2 id="sms-title" class="card-title">SMS reminders</h2>
+    <p class="sms-description">Receive a text 30 minutes before each class. Verify your number to enable SMS.</p>
+    <form id="sms-phone-form">
+      <label for="sms-phone">Phone number with country code</label>
+      <div class="sms-phone-row">
+        <input id="sms-phone" type="tel" autocomplete="tel" placeholder="+255 7xx xxx xxx" maxlength="20" required>
+        <button id="sms-request-code" class="btn-primary" type="submit">Send verification code</button>
+      </div>
+    </form>
+    <form id="sms-code-form" hidden>
+      <label for="sms-code">Verification code</label>
+      <div class="sms-phone-row">
+        <input id="sms-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" required>
+        <button id="sms-verify-code" class="btn-primary" type="submit">Verify number</button>
+      </div>
+    </form>
+    <div id="sms-verified-controls" hidden>
+      <p id="sms-verified-number"></p>
+      <button id="sms-toggle" class="button" type="button" aria-pressed="true">Turn off SMS reminders</button>
+    </div>
+    <p id="sms-status" class="sms-status" role="status" aria-live="polite">SMS needs an internet connection and an Africa’s Talking account.</p>
+  </section>
+
+  <section class="card import-card" aria-labelledby="import-title">
+    <h2 id="import-title" class="card-title">Import timetable from a picture or PDF</h2>
+    <p class="import-description">Upload a timetable photo or PDF. We’ll read its weekly layout and arrange classes by day and time.</p>
+    <p class="privacy-note">Pictures and PDFs are read in this browser and are not uploaded. The reading tools download when needed.</p>
+    <div class="upload-row">
+      <label class="upload-label" for="timetable-image">Choose a timetable photo or PDF</label>
+      <input id="timetable-image" type="file" accept="image/*,.pdf,application/pdf">
+      <button id="analyze-image" class="btn-primary" type="button" disabled>Read timetable</button>
+    </div>
+    <p id="import-status" class="import-status" role="status" aria-live="polite"></p>
+    <div id="image-preview-wrap" class="image-preview-wrap" hidden>
+      <img id="image-preview" alt="Preview of the timetable picture">
+    </div>
+    <p id="pdf-preview" class="pdf-preview" hidden></p>
+    <div id="import-review" class="import-review" hidden>
+      <h3>Check the classes we found</h3>
+      <p>Edit any details that need correcting, then add them to your schedule.</p>
+      <div id="import-items" class="import-items"></div>
+      <button id="confirm-import" class="btn-primary" type="button">Add classes to my schedule</button>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2 id="form-title" class="card-title">Add New Class</h2>
+    <form id="timetable-form">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div>
+          <label for="courseCode">Course Code</label>
+          <input type="text" id="courseCode" placeholder="e.g. CS 201" maxlength="20" required>
+        </div>
+        <div>
+          <label for="courseName">Course Name</label>
+          <input type="text" id="courseName" placeholder="e.g. Database Systems" maxlength="60" required>
+        </div>
+        <div>
+          <label for="day">Day of Week</label>
+          <select id="day" required>
+            <option value="Sunday">Sunday</option><option value="Monday">Monday</option><option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option><option value="Saturday">Saturday</option>
+          </select>
+        </div>
+        <div>
+          <label for="startTime">Start Time</label>
+          <input type="time" id="startTime" required>
+        </div>
+        <div>
+          <label for="endTime">End Time</label>
+          <input type="time" id="endTime" required>
+        </div>
+        <div>
+          <label for="venue">Venue / Hall</label>
+          <input type="text" id="venue" placeholder="e.g. Lecture Hall B" maxlength="40" required>
+        </div>
+      </div>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <div class="btn-group">
+        <button type="submit" class="btn-primary" id="submit-btn">Save Class</button>
+        <button type="button" class="btn-secondary" id="cancel-btn">Cancel Edit</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="filter-bar">
+    <h2 class="section-title">My Schedule</h2>
+    <select id="filter-day" class="filter-select" aria-label="Filter classes by day">
+      <option value="All">All Days</option>
+      <option value="Sunday">Sunday</option><option value="Monday">Monday</option><option value="Tuesday">Tuesday</option>
+      <option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option>
+      <option value="Friday">Friday</option><option value="Saturday">Saturday</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Course</th><th>Day</th><th>Time</th><th>Venue</th><th>Actions</th></tr></thead>
+      <tbody id="schedule-body"></tbody>
+    </table>
+    <p id="empty-message" class="empty-msg">No classes yet. Add your first class above.</p>
+  </div>
+  <p class="storage-note">Your schedule is saved privately in this browser on this device.</p>
+</main>
+</body>
+</html>
